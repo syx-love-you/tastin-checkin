@@ -43,6 +43,11 @@
             android:exported="false"
             android:label="@string/reminder_title" />
 
+        <activity
+            android:name=".ReminderDiagnosticsActivity"
+            android:exported="false"
+            android:label="@string/diagnostics_title" />
+
         <receiver
             android:name=".ReminderReceiver"
             android:exported="false">

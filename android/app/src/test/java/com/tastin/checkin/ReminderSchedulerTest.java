@@ -10,6 +10,7 @@ import android.content.Intent;
 import android.os.Looper;
 import android.os.SystemClock;
 import android.widget.Button;
+import android.widget.TextView;
 
 import org.junit.After;
 import org.junit.Before;
@@ -29,6 +30,7 @@ import java.util.TimeZone;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
@@ -73,6 +75,8 @@ public class ReminderSchedulerTest {
         assertEquals(TODAY_AT, nextAlarm().getTriggerAtMs());
         fireNext();
         Notification first = lastNotification();
+        assertEquals(TODAY_AT, reminder.lastAlarmAt());
+        assertEquals(TODAY_AT, reminder.lastNotificationAt());
         assertEquals(TOMORROW_AT, nextAlarm().getTriggerAtMs());
 
         send(first.actions[0].actionIntent);
@@ -127,6 +131,8 @@ public class ReminderSchedulerTest {
         assertTrue(nextAlarm().isAllowWhileIdle());
         fireNext();
         assertTrue(notifications.getAllNotifications().isEmpty());
+        assertEquals(TODAY_AT, reminder.lastAlarmAt());
+        assertEquals(0L, reminder.lastNotificationAt());
         assertEquals(TOMORROW_AT, nextAlarm().getTriggerAtMs());
     }
 
@@ -157,6 +163,58 @@ public class ReminderSchedulerTest {
             assertEquals(activity.getText(R.string.reminder_completed), complete.getText());
             assertFalse(complete.isEnabled());
         }
+    }
+
+    @Test
+    public void diagnosticsCanSendTestWhileDailyRemindersAreOff() {
+        try (ActivityController<ReminderDiagnosticsActivity> controller =
+                     Robolectric.buildActivity(ReminderDiagnosticsActivity.class).setup()) {
+            ReminderDiagnosticsActivity activity = controller.get();
+            activity.findViewById(R.id.diagnostics_send_test).performClick();
+
+            Notification test = lastNotification();
+            assertEquals(activity.getText(R.string.diagnostics_test_title),
+                    test.extras.getCharSequence(Notification.EXTRA_TITLE));
+            assertNull(test.actions);
+            assertFalse(reminder.enabled());
+            assertFalse(reminder.completedToday());
+            assertEquals(0L, reminder.lastAlarmAt());
+            assertEquals(0L, reminder.lastNotificationAt());
+            assertTrue(reminder.lastTestNotificationAt() >= BEFORE_REMINDER);
+            TextView result = activity.findViewById(R.id.diagnostics_result);
+            assertEquals(activity.getText(R.string.diagnostics_test_sent), result.getText());
+        }
+    }
+
+    @Test
+    public void diagnosticsReportsDisabledNotificationsWithoutRecordingTest() {
+        notifications.setNotificationsEnabled(false);
+        try (ActivityController<ReminderDiagnosticsActivity> controller =
+                     Robolectric.buildActivity(ReminderDiagnosticsActivity.class).setup()) {
+            ReminderDiagnosticsActivity activity = controller.get();
+            TextView checks = activity.findViewById(R.id.diagnostics_checks);
+            assertTrue(checks.getText().toString().contains(
+                    activity.getString(R.string.diagnostics_app_notifications_disabled)));
+            activity.findViewById(R.id.diagnostics_send_test).performClick();
+
+            TextView result = activity.findViewById(R.id.diagnostics_result);
+            assertEquals(activity.getText(R.string.diagnostics_test_failed), result.getText());
+            assertEquals(0L, reminder.lastTestNotificationAt());
+            assertTrue(notifications.getAllNotifications().isEmpty());
+        }
+    }
+
+    @Test
+    public void sendingTestDoesNotReplaceDailyNotificationOrChangePlan() {
+        enable();
+        fireNext();
+        Notification daily = lastNotification();
+        assertTrue(reminder.sendTestNotification());
+
+        assertEquals(2, notifications.getAllNotifications().size());
+        assertTrue(notifications.getAllNotifications().contains(daily));
+        assertEquals(TOMORROW_AT, nextAlarm().getTriggerAtMs());
+        assertEquals(TODAY_AT, reminder.lastNotificationAt());
     }
 
     private void enable() {
