@@ -144,6 +144,21 @@ public class ReminderSchedulerTest {
         }
     }
 
+    @Test
+    public void markingCompleteFromNotificationRefreshesTheOpenScreen() throws Exception {
+        enable();
+        try (ActivityController<ReminderActivity> controller =
+                     Robolectric.buildActivity(ReminderActivity.class).setup()) {
+            ReminderActivity activity = controller.get();
+            Button complete = activity.findViewById(R.id.reminder_mark_complete);
+            assertTrue(complete.isEnabled());
+            fireNext();
+            send(lastNotification().actions[1].actionIntent);
+            assertEquals(activity.getText(R.string.reminder_completed), complete.getText());
+            assertFalse(complete.isEnabled());
+        }
+    }
+
     private void enable() {
         reminder.setEnabled(true);
         assertTrue(reminder.restore());
