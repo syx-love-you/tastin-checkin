@@ -38,3 +38,7 @@ token 只用于访问塔斯汀官方接口 `sss-web.tastientech.com`，数据全
 - 签到请求只访问塔斯汀官方接口
 - `config.json` 和 `二维码.html` 是本地运行产物，包含账号凭证，使用后应删除
 - 本仓库只包含源代码和文档，不包含真实 token、签名密钥、本机配置、APK 或 EXE
+
+## 贡献者
+
+Codex 参与了本地签到提醒、提醒诊断和签到日历的开发及测试。[Codex 的 GitHub 账号](https://github.com/codex)
