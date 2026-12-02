@@ -37,6 +37,14 @@ final class ReminderScheduler {
     int hour() { return prefs.getInt(HOUR, 7); }
     int minute() { return prefs.getInt(MINUTE, 0); }
 
+    void addSettingsListener(SharedPreferences.OnSharedPreferenceChangeListener listener) {
+        prefs.registerOnSharedPreferenceChangeListener(listener);
+    }
+
+    void removeSettingsListener(SharedPreferences.OnSharedPreferenceChangeListener listener) {
+        prefs.unregisterOnSharedPreferenceChangeListener(listener);
+    }
+
     boolean completedToday() {
         return completedOn(ReminderTimes.localDay(System.currentTimeMillis(), TimeZone.getDefault()));
     }

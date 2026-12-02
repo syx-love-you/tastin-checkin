@@ -6,6 +6,7 @@ import android.app.NotificationManager;
 import android.app.TimePickerDialog;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
@@ -30,9 +31,12 @@ public final class ReminderActivity extends AppCompatActivity {
     private ReminderScheduler reminder;
     private TextView status;
     private Button time, toggle, notifications, complete;
+    private boolean scheduled;
 
     private final ActivityResultLauncher<String> requestNotifications = registerForActivityResult(
             new ActivityResultContracts.RequestPermission(), granted -> restoreAndRefresh());
+    private final SharedPreferences.OnSharedPreferenceChangeListener settingsChanged =
+            (prefs, key) -> refresh();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -55,9 +59,21 @@ public final class ReminderActivity extends AppCompatActivity {
     }
 
     @Override
+    protected void onStart() {
+        super.onStart();
+        reminder.addSettingsListener(settingsChanged);
+    }
+
+    @Override
     protected void onResume() {
         super.onResume();
         restoreAndRefresh();
+    }
+
+    @Override
+    protected void onStop() {
+        reminder.removeSettingsListener(settingsChanged);
+        super.onStop();
     }
 
     private void chooseTime() {
@@ -89,8 +105,12 @@ public final class ReminderActivity extends AppCompatActivity {
     }
 
     private void restoreAndRefresh() {
+        scheduled = reminder.restore();
+        refresh();
+    }
+
+    private void refresh() {
         boolean enabled = reminder.enabled();
-        boolean scheduled = enabled && reminder.restore();
         boolean completed = reminder.completedToday();
         boolean canNotify = ReminderReceiver.notificationsEnabled(this);
 
