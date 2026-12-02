@@ -8,6 +8,8 @@ import android.content.SharedPreferences;
 import android.os.Build;
 import android.util.Log;
 
+import java.util.HashSet;
+import java.util.Set;
 import java.util.TimeZone;
 
 /** 仅调度本地通知。时间和完成状态保存在独立的本地配置中。 */
@@ -17,6 +19,7 @@ final class ReminderScheduler {
     private static final String HOUR = "hour";
     private static final String MINUTE = "minute";
     private static final String COMPLETED_DAY = "completed_day";
+    static final String COMPLETED_DAYS = "completed_days";
     private static final String HANDLED_DAY = "handled_day";
     private static final String DAILY_AT = "daily_at";
     private static final String SNOOZE_AT = "snooze_at";
@@ -61,8 +64,18 @@ final class ReminderScheduler {
         return completedOn(ReminderTimes.localDay(System.currentTimeMillis(), TimeZone.getDefault()));
     }
 
+    Set<String> completedDays() {
+        Set<String> saved = prefs.getStringSet(COMPLETED_DAYS, null);
+        if (saved != null) return new HashSet<>(saved);
+        Set<String> legacy = new HashSet<>();
+        String day = prefs.getString(COMPLETED_DAY, "");
+        if (CheckinCalendarDates.fromKey(day) != null) legacy.add(day);
+        return legacy;
+    }
+
     private boolean completedOn(String day) {
-        return day.equals(prefs.getString(COMPLETED_DAY, ""));
+        Set<String> saved = prefs.getStringSet(COMPLETED_DAYS, null);
+        return saved == null ? day.equals(prefs.getString(COMPLETED_DAY, "")) : saved.contains(day);
     }
 
     long nextAt() {
@@ -162,13 +175,31 @@ final class ReminderScheduler {
     }
 
     void complete(String day) {
-        if (!ReminderTimes.localDay(System.currentTimeMillis(), TimeZone.getDefault()).equals(day)) {
-            return;
+        String today = ReminderTimes.localDay(System.currentTimeMillis(), TimeZone.getDefault());
+        if (today.equals(day)) saveCompletion(day, true, true);
+    }
+
+    void setCalendarCompletion(String day, boolean completed) {
+        String today = ReminderTimes.localDay(System.currentTimeMillis(), TimeZone.getDefault());
+        if (CheckinCalendarDates.fromKey(day) == null || day.compareTo(today) > 0) return;
+        saveCompletion(day, completed, day.equals(today));
+    }
+
+    private void saveCompletion(String day, boolean completed, boolean isToday) {
+        Set<String> days = completedDays();
+        if (completed) days.add(day);
+        else days.remove(day);
+        SharedPreferences.Editor edit = prefs.edit().putStringSet(COMPLETED_DAYS, days)
+                .remove(COMPLETED_DAY);
+        if (isToday && completed) edit.remove(SNOOZE_AT);
+        edit.apply();
+        if (isToday) {
+            if (completed) {
+                cancelAlarm(ReminderReceiver.SNOOZE_ALARM, SNOOZE_REQUEST);
+                ReminderReceiver.cancelNotification(context);
+            }
+            restore();
         }
-        prefs.edit().putString(COMPLETED_DAY, day).remove(SNOOZE_AT).apply();
-        cancelAlarm(ReminderReceiver.SNOOZE_ALARM, SNOOZE_REQUEST);
-        ReminderReceiver.cancelNotification(context);
-        restore();
     }
 
     private boolean arm(String action, int request, long at) {

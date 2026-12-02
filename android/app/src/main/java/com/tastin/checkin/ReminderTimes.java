@@ -33,8 +33,12 @@ final class ReminderTimes {
     static String localDay(long at, TimeZone zone) {
         Calendar time = Calendar.getInstance(zone, Locale.ROOT);
         time.setTimeInMillis(at);
-        return String.format(Locale.ROOT, "%04d-%02d-%02d", time.get(Calendar.YEAR),
-                time.get(Calendar.MONTH) + 1, time.get(Calendar.DAY_OF_MONTH));
+        return dayKey(time);
+    }
+
+    static String dayKey(Calendar day) {
+        return String.format(Locale.ROOT, "%04d-%02d-%02d", day.get(Calendar.YEAR),
+                day.get(Calendar.MONTH) + 1, day.get(Calendar.DAY_OF_MONTH));
     }
 
     static boolean sameDay(long first, long second, TimeZone zone) {
