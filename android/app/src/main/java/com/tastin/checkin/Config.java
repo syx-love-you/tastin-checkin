@@ -45,7 +45,13 @@ public final class Config {
     }
 
     public String token() { return dec(sp.getString(K_TOKEN, "")); }
-    public void setToken(String v) { sp.edit().putString(K_TOKEN, enc(v)).apply(); }
+    public void setToken(String v) {
+        SharedPreferences.Editor editor = sp.edit().putString(K_TOKEN, enc(v));
+        if (!v.equals(token())) {
+            editor.remove(K_CATCHUP);
+        }
+        editor.apply();
+    }
 
     public String phone() { return dec(sp.getString(K_PHONE, "")); }
     public void setPhone(String v) { sp.edit().putString(K_PHONE, enc(v)).apply(); }
@@ -106,15 +112,14 @@ public final class Config {
         sp.edit().putBoolean(K_AUTOSTART_GUIDED, v).apply();
     }
 
-    /**
-     * 今天是否已经做过「漏签补跑」。
-     *
-     * 为什么需要：从最近任务划掉 App 会被系统 force stop，当天所有闹钟被取消，
-     * 定时签到不会运行。补跑在下次打开 App 时触发，这个标记保证一天只补一次，
-     * 不会每次进界面都重跑。
-     */
-    public String catchupDate() { return sp.getString(K_CATCHUP, ""); }
-    public void setCatchupDate(String v) { sp.edit().putString(K_CATCHUP, v).apply(); }
+    /** 首页当天只触发一次；已有重试记录时交给原来的重试流程。 */
+    public boolean markOpenCheckinAttempt(String date) {
+        if (date.equals(sp.getString(K_CATCHUP, "")) || date.equals(retryDate())) {
+            return false;
+        }
+        sp.edit().putString(K_CATCHUP, date).apply();
+        return true;
+    }
 
     /** 今天是否已经由定时、补签或重试入口完成过一轮签到。 */
     public boolean scheduledToday() {
