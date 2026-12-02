@@ -4,6 +4,7 @@ import android.Manifest;
 import android.app.AlertDialog;
 import android.app.ProgressDialog;
 import android.app.TimePickerDialog;
+import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
@@ -107,6 +108,8 @@ public class MainActivity extends AppCompatActivity {
         setupTokenGuard();
 
         tvTime.setOnClickListener(v -> pickTime());
+        findViewById(R.id.btnLocalReminder).setOnClickListener(v ->
+                startActivity(new Intent(this, ReminderActivity.class)));
         findViewById(R.id.btnScan).setOnClickListener(v -> startScan());
         findViewById(R.id.btnSave).setOnClickListener(v -> save(false));
         btnRunNow = findViewById(R.id.btnRunNow);
@@ -119,12 +122,9 @@ public class MainActivity extends AppCompatActivity {
 
         findViewById(R.id.tvHelpToggle).setOnClickListener(v -> showTokenGuide());
 
-        // 没配置 token 时，打开 App 直接弹引导，省得用户不知道从哪开始
-        if (!cfg.configured()) {
-            showTokenGuide();
+        if (cfg.configured()) {
+            askNotifyPermission();
         }
-
-        askNotifyPermission();
         refreshStatus();
 
         ((TextView) findViewById(R.id.tvVersion)).setText(
