@@ -4,7 +4,7 @@
     <string name="reminder_home_subtitle">本地提醒和定时签到</string>
     <string name="reminder_title">本地签到提醒</string>
     <string name="reminder_back">返回</string>
-    <string name="reminder_help">按手机当地时间提醒。请在微信搜索「塔斯汀」，签到后手动标记完成。</string>
+    <string name="reminder_help">按手机当地时间提醒，签到后可以手动标记完成。</string>
     <string name="reminder_daily_time">每天 %1$s · 修改时间</string>
     <string name="reminder_turn_on">开启每日提醒</string>
     <string name="reminder_turn_off">关闭每日提醒</string>
@@ -14,9 +14,7 @@
     <string name="reminder_notifications_blocked">通知已关闭，请在系统设置中允许提醒通知</string>
     <string name="reminder_may_be_delayed">系统可能延后送达提醒</string>
     <string name="reminder_notification_settings">打开通知设置</string>
-    <string name="reminder_open_wechat">打开微信</string>
-    <string name="reminder_wechat_unavailable">无法打开微信，请确认已安装微信</string>
-    <string name="reminder_notification_body">打开微信搜索「塔斯汀」，完成今天的签到。</string>
+    <string name="reminder_notification_body">到了计划的签到提醒时间。</string>
     <string name="reminder_snooze">10 分钟后提醒</string>
     <string name="reminder_complete">标记今日已签到</string>
     <string name="reminder_completed">今日已标记签到</string>

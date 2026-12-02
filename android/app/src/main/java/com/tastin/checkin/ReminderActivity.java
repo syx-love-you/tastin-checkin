@@ -26,8 +26,6 @@ import java.util.Date;
 import java.util.Locale;
 
 public final class ReminderActivity extends AppCompatActivity {
-    private static final String WECHAT_PACKAGE = "com.tencent.mm";
-
     private ReminderScheduler reminder;
     private TextView status;
     private Button time, toggle, notifications, complete;
@@ -55,7 +53,6 @@ public final class ReminderActivity extends AppCompatActivity {
         toggle.setOnClickListener(view -> toggleReminder());
         notifications.setOnClickListener(view -> openNotificationSettings());
         complete.setOnClickListener(view -> confirmCompletion());
-        findViewById(R.id.reminder_open_wechat).setOnClickListener(view -> openWechat());
     }
 
     @Override
@@ -160,18 +157,5 @@ public final class ReminderActivity extends AppCompatActivity {
         } catch (ActivityNotFoundException e) {
             Toast.makeText(this, R.string.reminder_notifications_blocked, Toast.LENGTH_LONG).show();
         }
-    }
-
-    private void openWechat() {
-        Intent intent = getPackageManager().getLaunchIntentForPackage(WECHAT_PACKAGE);
-        if (intent != null) {
-            try {
-                startActivity(intent);
-                return;
-            } catch (ActivityNotFoundException ignored) {
-                // 微信可能在按钮按下前已经被卸载。
-            }
-        }
-        Toast.makeText(this, R.string.reminder_wechat_unavailable, Toast.LENGTH_LONG).show();
     }
 }

@@ -78,20 +78,10 @@
             android:visibility="gone" />
 
         <Button
-            android:id="@+id/reminder_open_wechat"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:minHeight="50dp"
-            android:background="@drawable/btn_secondary"
-            android:text="@string/reminder_open_wechat"
-            android:textColor="#C42D24" />
-
-        <Button
             android:id="@+id/reminder_mark_complete"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="24dp"
             android:minHeight="50dp"
             android:text="@string/reminder_complete" />
     </LinearLayout>
