@@ -3,6 +3,11 @@ package com.tastin.checkin;
 import android.content.Context;
 import android.content.SharedPreferences;
 
+import java.util.HashSet;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
 /**
  * 本地配置存储。token 和手机号用 Android Keystore（AES-GCM）加密后存放，
  * 密钥由系统 TEE 保管，配置文件被拷走也无法还原。旧版本遗留的 Base64 数据
@@ -24,11 +29,15 @@ public final class Config {
     private static final String K_LAST = "last_run";
     private static final String K_LAST_MSG = "last_msg";
     private static final String K_LOG = "run_log";
+    static final String K_SUCCESS_DAYS = "checkin_success_days";
     private static final String K_GUIDED = "bg_guided";
     private static final String K_BATTERY_GUIDED = "bg_battery_guided";
     private static final String K_AUTOSTART_GUIDED = "bg_autostart_guided";
     private static final String K_CATCHUP = "catchup_date";
     private static final String K_SCHEDULED = "scheduled_date";
+    private static final String LOG_FAILURE_PREFIX = "✗ ";
+    private static final Pattern LOG_LINE = Pattern.compile(
+            "([0-9]{4}-[0-9]{2}-[0-9]{2}) (?:[01][0-9]|2[0-3]):[0-5][0-9]\\|(.+)");
 
     private final SharedPreferences sp;
 
@@ -80,6 +89,36 @@ public final class Config {
     public String lastRun() { return sp.getString(K_LAST, ""); }
     public String lastMsg() { return sp.getString(K_LAST_MSG, ""); }
 
+    void addCheckinListener(SharedPreferences.OnSharedPreferenceChangeListener listener) {
+        sp.registerOnSharedPreferenceChangeListener(listener);
+    }
+
+    void removeCheckinListener(SharedPreferences.OnSharedPreferenceChangeListener listener) {
+        sp.unregisterOnSharedPreferenceChangeListener(listener);
+    }
+
+    Set<String> successfulCheckinDays() {
+        synchronized (sp) {
+            Set<String> saved = sp.getStringSet(K_SUCCESS_DAYS, null);
+            if (saved != null) return new HashSet<>(saved);
+
+            Set<String> migrated = new HashSet<>();
+            String last = lastRun();
+            if (!lastMsg().isEmpty() && CheckinCalendarDates.fromKey(last) != null) migrated.add(last);
+            for (String log : logs()) {
+                Matcher line = LOG_LINE.matcher(log);
+                // 旧版日志的失败结果统一带有明确前缀。
+                if (line.matches() && !line.group(2).startsWith(LOG_FAILURE_PREFIX)
+                        && !line.group(2).trim().isEmpty()
+                        && CheckinCalendarDates.fromKey(line.group(1)) != null) {
+                    migrated.add(line.group(1));
+                }
+            }
+            sp.edit().putStringSet(K_SUCCESS_DAYS, migrated).apply();
+            return new HashSet<>(migrated);
+        }
+    }
+
     /**
      * 后台权限引导是否已经走过。
      *
@@ -129,7 +168,7 @@ public final class Config {
 
     /** 记一条失败日志（只写日志，不更新"上次运行成功"状态） */
     public void recordFail(String msg) {
-        appendLog("✗ " + msg);
+        appendLog(LOG_FAILURE_PREFIX + msg);
     }
 
     /** 成功：状态栏用 msg，日志可用 logMsg 带上触发来源 */
@@ -138,13 +177,19 @@ public final class Config {
     }
 
     public void recordRun(String msg, String logMsg) {
-        sp.edit()
-                .putString(K_LAST, TastinApi.today())
-                .putString(K_LAST_MSG, msg)
-                .putInt(K_RETRY_COUNT, 0)
-                .putString(K_RETRY_DATE, "")
-                .putLong(K_RETRY_AT, 0L)
-                .apply();
+        String day = TastinApi.today();
+        synchronized (sp) {
+            Set<String> successes = successfulCheckinDays();
+            successes.add(day);
+            sp.edit()
+                    .putString(K_LAST, day)
+                    .putString(K_LAST_MSG, msg)
+                    .putStringSet(K_SUCCESS_DAYS, successes)
+                    .putInt(K_RETRY_COUNT, 0)
+                    .putString(K_RETRY_DATE, "")
+                    .putLong(K_RETRY_AT, 0L)
+                    .apply();
+        }
         appendLog(logMsg);
     }
 
@@ -155,6 +200,7 @@ public final class Config {
      * 只留 30 条的话实际不到 30 天。这里丢掉早于 30 天前的行，再用行数硬上限兜底。
      */
     private void appendLog(String msg) {
+        if (!sp.contains(K_SUCCESS_DAYS)) successfulCheckinDays();
         java.text.SimpleDateFormat f =
                 new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.CHINA);
         f.setTimeZone(java.util.TimeZone.getTimeZone("Asia/Shanghai"));
@@ -206,6 +252,7 @@ public final class Config {
     }
 
     public void clearLogs() {
+        if (!sp.contains(K_SUCCESS_DAYS)) successfulCheckinDays();
         sp.edit().putString(K_LOG, "").apply();
     }
 
