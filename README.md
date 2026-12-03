@@ -1,14 +1,14 @@
 # 塔斯汀每日自动签到
 
-当前公开安装包为 **v1.0**。[GitHub Releases](https://github.com/syx-love-you/tastin-checkin/releases)
+当前公开安装包为 **v1.1**。[GitHub Releases](https://github.com/syx-love-you/tastin-checkin/releases)
 
 token 只用于访问塔斯汀官方接口 `sss-web.tastientech.com`，数据全部保存在用户自己的设备上。
 
 ## 功能
 
-本地提醒、提醒诊断和签到日历已记录在[更新日志](CHANGELOG.md)，等待随新版安装包发布。
-
-- 本地签到提醒，支持每天自选时间、稍后提醒和手动标记完成
+- 本地签到提醒：每天自选时间提醒，支持延后 10 分钟和手动标记完成，不导入 token 也能用
+- 提醒诊断：查看通知权限、下次计划、最近一次闹钟触发与通知发出记录，可单独发测试通知
+- 签到日历：按月查看签到记录、当月天数和连续天数，可补记或撤销本地手动记录
 - 每日定时签到，时间精确到分钟
 - 打开应用时自动检查当天签到状态
 - 失败自动重试，最多 3 次
