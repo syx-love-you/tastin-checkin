@@ -23,9 +23,20 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:text="本机自动签到 · 数据只存在你的手机"
+            android:text="@string/reminder_home_subtitle"
             android:textSize="13sp"
             android:textColor="#888888" />
+
+        <Button
+            android:id="@+id/btnLocalReminder"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="50dp"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/btn_secondary"
+            android:text="@string/reminder_title"
+            android:textColor="#C42D24"
+            android:textSize="16sp" />
 
         <TextView
             android:layout_width="wrap_content"
