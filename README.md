@@ -1,10 +1,12 @@
 # 塔斯汀每日自动签到
 
-Android App 每日自动签到 + Windows 电脑端 token 提取工具。当前版本为 **v1.0**。
+当前公开安装包为 **v1.0**。[GitHub Releases](https://github.com/syx-love-you/tastin-checkin/releases)
 
 token 只用于访问塔斯汀官方接口 `sss-web.tastientech.com`，数据全部保存在用户自己的设备上。
 
 ## 功能
+
+本地提醒、提醒诊断和签到日历已记录在[更新日志](CHANGELOG.md)，等待随新版安装包发布。
 
 - 本地签到提醒，支持每天自选时间、稍后提醒和手动标记完成
 - 每日定时签到，时间精确到分钟
