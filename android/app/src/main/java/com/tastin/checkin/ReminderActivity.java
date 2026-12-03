@@ -116,6 +116,7 @@ public final class ReminderActivity extends AppCompatActivity {
         toggle.setText(enabled ? R.string.reminder_turn_off : R.string.reminder_turn_on);
         complete.setText(completed ? R.string.reminder_completed : R.string.reminder_complete);
         complete.setEnabled(!completed);
+        complete.setTextColor(completed ? 0xFF1F8E5A : 0xFFC83228);
         notifications.setVisibility(enabled && !canNotify ? View.VISIBLE : View.GONE);
 
         StringBuilder message = new StringBuilder();

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 画布与表面色（浅色高级灰白层次） -->
+    <color name="bg_page">#F6F7F9</color>
+    <color name="bg_card">#FFFFFF</color>
+    <color name="bg_surface_muted">#F1F3F6</color>
+    <color name="bg_input">#F8F9FB</color>
+
+    <!-- 边框与分割线 -->
+    <color name="border_subtle">#EAECEF</color>
+    <color name="border_input">#DFE3EA</color>
+    <color name="divider">#ECEFF3</color>
+
+    <!-- 品牌主色与浅底色 -->
+    <color name="brand_primary">#C83228</color>
+    <color name="brand_primary_dark">#A9251D</color>
+    <color name="brand_tint">#FDF2F1</color>
+    <color name="brand_tint_border">#F5D0CD</color>
+
+    <!-- 文字层级 -->
+    <color name="text_primary">#181A1F</color>
+    <color name="text_secondary">#4E545F</color>
+    <color name="text_muted">#8B929E</color>
+
+    <!-- 语义状态色 -->
+    <color name="status_success">#1F8E5A</color>
+    <color name="status_success_tint">#ECF8F2</color>
+    <color name="status_warning">#B86E00</color>
+    <color name="status_warning_tint">#FEF7E6</color>
+
+    <!-- 交互反馈 -->
+    <color name="ripple_light">#14000000</color>
+    <color name="ripple_brand">#20C83228</color>
+    <color name="ripple_on_brand">#33FFFFFF</color>
+</resources>
