@@ -22,8 +22,8 @@ android {
         applicationId "com.tastin.checkin"
         minSdk 24
         targetSdk 34
-        versionCode 10
-        versionName "1.1"
+        versionCode 11
+        versionName "1.2"
 
         buildConfigField "String", "UPDATE_MANIFEST_URL", "\"${updateUrl}\""
         buildConfigField "String", "UPDATE_MANIFEST_FALLBACK", "\"${updateFallback}\""
@@ -33,9 +33,11 @@ android {
         buildConfig true
     }
 
+    def releaseKeystore = file(localProps.getProperty("TASTIN_KEYSTORE", "keystore/release.jks"))
+
     signingConfigs {
         release {
-            storeFile file(localProps.getProperty("TASTIN_KEYSTORE", "keystore/release.jks"))
+            storeFile releaseKeystore
             storePassword localProps.getProperty("TASTIN_STORE_PASSWORD", "")
             keyAlias localProps.getProperty("TASTIN_KEY_ALIAS", "tastin")
             keyPassword localProps.getProperty("TASTIN_KEY_PASSWORD", "")
@@ -49,7 +51,9 @@ android {
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
         debug {
-            signingConfig signingConfigs.release
+            if (releaseKeystore.exists()) {
+                signingConfig signingConfigs.release
+            }
         }
     }
 
