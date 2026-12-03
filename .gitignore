@@ -29,8 +29,11 @@ keystore.properties
 .DS_Store
 Thumbs.db
 
-# Keep source docs, but not generated distribution binaries or duplicate manifests
+# Python 缓存
+__pycache__/
+*.py[cod]
+
+# 生成的分发产物（本地打包目录）
 apk/
 release/**/*.apk
 release/**/*.exe
-release/github/update.json
