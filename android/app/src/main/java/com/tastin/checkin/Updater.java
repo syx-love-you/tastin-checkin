@@ -14,6 +14,7 @@ import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.security.MessageDigest;
+import java.util.Locale;
 
 /**
  * 应用内更新。
@@ -34,7 +35,7 @@ public final class Updater {
      *
      * 主地址是 GitHub raw；国内 raw 偶尔被 DNS 污染或超时，
      * 所以再挂一个 jsDelivr（GitHub 的公共 CDN）兜底。
-     * 两个都失败就当作"没有更新"，静默忽略，不打扰用户。
+     * 只有读取到有效清单后，才能确认当前版本是否已是最新。
      */
     private static final String[] MANIFEST_URLS = buildManifestUrls();
 
@@ -61,13 +62,23 @@ public final class Updater {
             versionCode = o.optInt("versionCode", 0);
             versionName = o.optString("versionName", "");
             apkUrl = o.optString("apkUrl", "");
-            sha256 = o.optString("sha256", "").toLowerCase();
+            sha256 = o.optString("sha256", "").toLowerCase(Locale.ROOT);
             notes = o.optString("notes", "");
             force = o.optBoolean("force", false);
         }
 
         boolean valid() {
-            return versionCode > 0 && !apkUrl.isEmpty() && apkUrl.startsWith("https://");
+            return versionCode > 0 && apkUrl.startsWith("https://") && sha256.matches("[0-9a-f]{64}");
+        }
+    }
+
+    static final class CheckResult {
+        final Info update;
+        final boolean checked;
+
+        CheckResult(Info update, boolean checked) {
+            this.update = update;
+            this.checked = checked;
         }
     }
 
@@ -92,24 +103,29 @@ public final class Updater {
         }
     }
 
-    /** 检查更新。返回 null 表示无网络 / 解析失败 / 已是最新，都不打扰用户。 */
-    public static Info check(Context ctx) {
-        for (String url : MANIFEST_URLS) {
-            Info info = checkOne(ctx, url);
-            if (info != null) return info;
-        }
-        return null;
+    static CheckResult check(Context ctx) {
+        return check(currentVersionCode(ctx), MANIFEST_URLS);
     }
 
-    /** 从单个地址检查。null 表示这个地址不可用或没有新版。 */
-    private static Info checkOne(Context ctx, String manifestUrl) {
+    static CheckResult check(int installedVersion, String... manifestUrls) {
+        boolean checked = false;
+        for (String url : manifestUrls) {
+            Info info = readManifest(url);
+            if (info == null) continue;
+            if (info.versionCode > installedVersion) return new CheckResult(info, true);
+            checked = true;
+        }
+        return new CheckResult(null, checked);
+    }
+
+    /** 返回有效清单，或在网络和格式错误时返回 null。 */
+    private static Info readManifest(String manifestUrl) {
         try {
             String text = httpGet(manifestUrl);
             if (text == null) return null;
             JSONObject o = new JSONObject(text.trim());
             Info info = new Info(o);
-            if (!info.valid()) return null;
-            return info.versionCode > currentVersionCode(ctx) ? info : null;
+            return info.valid() ? info : null;
         } catch (Exception e) {
             return null;
         }
