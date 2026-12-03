@@ -3,7 +3,10 @@
 生成应用内更新用的 update.json，并打印需要上传的文件信息。
 
 用法：
-  python make_update.py --apk release\\塔斯汀签到.apk --notes "修复了xxx"
+  python make_update.py `
+    --apk C:\\build-tastin\\android\\app\\build\\outputs\\apk\\release\\app-release.apk `
+    --url https://github.com/syx-love-you/tastin-checkin/releases/download/v1.1/tastin-checkin-1.1.apk `
+    --notes "一句话更新说明"
 
 输出：
   update.json   提交到仓库根目录，供应用内更新使用
@@ -56,8 +59,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--apk", required=True, help="要发布的 APK 路径")
     ap.add_argument("--url", required=True,
-    help="APK 的 https 直链。请使用 GitHub Release 附件地址：\n"
-                         "https://github.com/用户名/仓库/releases/download/v1.5/塔斯汀签到.apk")
+    help="APK 的 https 直链，必须与实际上传的 Release 附件地址逐字一致：\n"
+                         "https://github.com/syx-love-you/tastin-checkin/releases/download/vX.Y/tastin-checkin-X.Y.apk")
     ap.add_argument("--notes", default="", help="更新说明")
     ap.add_argument("--force", action="store_true", help="强制更新（不给稍后）")
     ap.add_argument("--out", default=os.path.join(HERE, "update.json"))
