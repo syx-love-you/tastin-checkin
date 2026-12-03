@@ -52,7 +52,6 @@ public class MainActivity extends AppCompatActivity {
     private String pendingGuideSuccess;
     private boolean guideDismissedThisSession;
     private boolean openCheckinRunning;
-    private String openCheckinDate;
 
     private final ExecutorService pool = Executors.newSingleThreadExecutor();
     private final Handler ui = new Handler(Looper.getMainLooper());
@@ -248,9 +247,8 @@ public class MainActivity extends AppCompatActivity {
      */
     private void maybeCheckinOnOpen() {
         String today = TastinApi.today();
-        if (!cfg.configured() || openCheckinRunning || today.equals(openCheckinDate)) return;
-        openCheckinDate = today;
-        if (cfg.signedToday()) return;
+        if (!cfg.configured() || openCheckinRunning || CheckinRunner.isRunning()
+                || cfg.signedToday() || !cfg.markOpenCheckinAttempt(today)) return;
 
         openCheckinRunning = true;
         setRunButtonBusy(true);
@@ -580,7 +578,6 @@ public class MainActivity extends AppCompatActivity {
         ensureBackgroundSetup("已保存，每天 " + String.format(Locale.CHINA, "%02d:%02d",
                 cfg.hour(), cfg.minute()) + " 自动签到");
         refreshStatus();
-        openCheckinDate = null;
         if (cfg.signedToday()) {
             verifyAsync();
         } else {
@@ -607,7 +604,6 @@ public class MainActivity extends AppCompatActivity {
                     ensureBackgroundSetup(point >= 0
                             ? "token 有效，当前 " + point + " 积分。已保存并启用定时签到"
                             : "token 有效，已保存并启用定时签到");
-                    openCheckinDate = null;
                     maybeCheckinOnOpen();
                 } else if ("expired".equals(state)) {
                     // 不写入，保留原配置
