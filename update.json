@@ -1,8 +1,8 @@
 {
-  "versionCode": 9,
-  "versionName": "1.0",
-  "apkUrl": "https://github.com/syx-love-you/tastin-checkin/releases/download/v1.0/tastin-checkin-1.0.apk",
-  "sha256": "de3d59d510ec27e89bd146294a445f8f401ec7e578fb92bbf04a99c279debec6",
-  "notes": "整理为 v1.0，并更新新手获取 token 引导",
+  "versionCode": 10,
+  "versionName": "1.1",
+  "apkUrl": "https://github.com/syx-love-you/tastin-checkin/releases/download/v1.1/tastin-checkin-1.1.apk",
+  "sha256": "e173140416791634239f06351e84f2f2acfb200459912862fccd416a066e6bd9",
+  "notes": "新增本地签到提醒、提醒诊断和签到日历；修复检查更新提示",
   "force": false
 }

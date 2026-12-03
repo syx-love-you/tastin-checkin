@@ -22,8 +22,8 @@ android {
         applicationId "com.tastin.checkin"
         minSdk 24
         targetSdk 34
-        versionCode 9
-        versionName "1.0"
+        versionCode 10
+        versionName "1.1"
 
         buildConfigField "String", "UPDATE_MANIFEST_URL", "\"${updateUrl}\""
         buildConfigField "String", "UPDATE_MANIFEST_FALLBACK", "\"${updateFallback}\""
