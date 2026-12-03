@@ -20,6 +20,9 @@ final class ReminderScheduler {
     private static final String HANDLED_DAY = "handled_day";
     private static final String DAILY_AT = "daily_at";
     private static final String SNOOZE_AT = "snooze_at";
+    private static final String LAST_ALARM_AT = "last_alarm_at";
+    private static final String LAST_NOTIFICATION_AT = "last_notification_at";
+    private static final String LAST_TEST_NOTIFICATION_AT = "last_test_notification_at";
     private static final int DAILY_REQUEST = 4101;
     private static final int SNOOZE_REQUEST = 4102;
 
@@ -36,6 +39,15 @@ final class ReminderScheduler {
     boolean enabled() { return prefs.getBoolean(ENABLED, false); }
     int hour() { return prefs.getInt(HOUR, 7); }
     int minute() { return prefs.getInt(MINUTE, 0); }
+    long lastAlarmAt() { return prefs.getLong(LAST_ALARM_AT, 0L); }
+    long lastNotificationAt() { return prefs.getLong(LAST_NOTIFICATION_AT, 0L); }
+    long lastTestNotificationAt() { return prefs.getLong(LAST_TEST_NOTIFICATION_AT, 0L); }
+
+    boolean sendTestNotification() {
+        if (!ReminderReceiver.postTestNotification(context)) return false;
+        prefs.edit().putLong(LAST_TEST_NOTIFICATION_AT, System.currentTimeMillis()).apply();
+        return true;
+    }
 
     void addSettingsListener(SharedPreferences.OnSharedPreferenceChangeListener listener) {
         prefs.registerOnSharedPreferenceChangeListener(listener);
@@ -121,11 +133,13 @@ final class ReminderScheduler {
         if (isSnooze) prefs.edit().remove(SNOOZE_AT).apply();
         boolean shouldNotify = !completedOn(today)
                 && (isSnooze || !today.equals(prefs.getString(HANDLED_DAY, "")));
-        if (shouldNotify && !isSnooze) prefs.edit().putString(HANDLED_DAY, today).apply();
+        SharedPreferences.Editor event = prefs.edit().putLong(LAST_ALARM_AT, now);
+        if (shouldNotify && !isSnooze) event.putString(HANDLED_DAY, today);
+        event.apply();
         restore();
-        if (shouldNotify) {
-            ReminderReceiver.postNotification(context, today,
-                    ReminderTimes.sameDay(now, now + ReminderTimes.SNOOZE_DELAY_MS, zone));
+        if (shouldNotify && ReminderReceiver.postNotification(context, today,
+                ReminderTimes.sameDay(now, now + ReminderTimes.SNOOZE_DELAY_MS, zone))) {
+            prefs.edit().putLong(LAST_NOTIFICATION_AT, System.currentTimeMillis()).apply();
         }
     }
 

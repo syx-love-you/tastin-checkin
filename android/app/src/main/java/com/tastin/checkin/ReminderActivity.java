@@ -2,20 +2,15 @@ package com.tastin.checkin;
 
 import android.Manifest;
 import android.app.AlertDialog;
-import android.app.NotificationManager;
 import android.app.TimePickerDialog;
-import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
-import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.provider.Settings;
 import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -51,8 +46,10 @@ public final class ReminderActivity extends AppCompatActivity {
         findViewById(R.id.reminder_back).setOnClickListener(view -> finish());
         time.setOnClickListener(view -> chooseTime());
         toggle.setOnClickListener(view -> toggleReminder());
-        notifications.setOnClickListener(view -> openNotificationSettings());
+        notifications.setOnClickListener(view -> ReminderReceiver.openNotificationSettings(this));
         complete.setOnClickListener(view -> confirmCompletion());
+        findViewById(R.id.reminder_diagnostics).setOnClickListener(view ->
+                startActivity(new Intent(this, ReminderDiagnosticsActivity.class)));
     }
 
     @Override
@@ -135,27 +132,5 @@ public final class ReminderActivity extends AppCompatActivity {
             message.append('\n').append(getText(R.string.reminder_may_be_delayed));
         }
         status.setText(message);
-    }
-
-    private void openNotificationSettings() {
-        Intent intent;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            NotificationManager manager = getSystemService(NotificationManager.class);
-            if (manager != null && manager.areNotificationsEnabled()) {
-                intent = new Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
-                        .putExtra(Settings.EXTRA_CHANNEL_ID, ReminderReceiver.CHANNEL_ID);
-            } else {
-                intent = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS);
-            }
-            intent.putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName());
-        } else {
-            intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                    Uri.fromParts("package", getPackageName(), null));
-        }
-        try {
-            startActivity(intent);
-        } catch (ActivityNotFoundException e) {
-            Toast.makeText(this, R.string.reminder_notifications_blocked, Toast.LENGTH_LONG).show();
-        }
     }
 }
