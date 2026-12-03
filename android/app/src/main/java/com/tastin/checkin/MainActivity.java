@@ -462,7 +462,7 @@ public class MainActivity extends AppCompatActivity {
         TextView progress = new TextView(this);
         progress.setText("●".repeat(index + 1) + "○".repeat(GUIDE_STEPS.length - index - 1));
         progress.setTextSize(12f);
-        progress.setTextColor(0xFFC42D24);
+        progress.setTextColor(0xFFC83228);
         progress.setPadding(0, 0, 0, pad / 2);
         box.addView(progress);
 
@@ -470,7 +470,7 @@ public class MainActivity extends AppCompatActivity {
         body.setText(step[1]);
         body.setTextSize(15f);
         body.setLineSpacing(0f, 1.35f);
-        body.setTextColor(0xFF333333);
+        body.setTextColor(0xFF181A1F);
         body.setTextIsSelectable(true);
         box.addView(body);
 
@@ -799,7 +799,7 @@ public class MainActivity extends AppCompatActivity {
 
     private void refreshStatus() {
         if (!cfg.configured()) {
-            tvStatus.setText("尚未配置，点上面「扫码获取」");
+            tvStatus.setText("尚未配置，点击上方「扫码导入凭据」");
             return;
         }
 
@@ -904,7 +904,7 @@ public class MainActivity extends AppCompatActivity {
                     sp.append(day).append("  ").append(weekday(day)).append("\n");
                     sp.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD),
                             s, sp.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-                    sp.setSpan(new android.text.style.ForegroundColorSpan(0xFF888888),
+                    sp.setSpan(new android.text.style.ForegroundColorSpan(0xFF8B929E),
                             s, sp.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                     lastDay = day;
                 }
@@ -915,7 +915,7 @@ public class MainActivity extends AppCompatActivity {
                 int s = sp.length();
                 sp.append("  ").append(fail ? "✗ " : "✓ ").append(hhmm).append("\n");
                 sp.setSpan(new android.text.style.ForegroundColorSpan(
-                                fail ? 0xFFC42D24 : 0xFF2E7D32),
+                                fail ? 0xFFC83228 : 0xFF1F8E5A),
                         s, sp.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
 
                 s = sp.length();
@@ -925,7 +925,7 @@ public class MainActivity extends AppCompatActivity {
                         s, s + body.length(),
                         android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                 sp.setSpan(new android.text.style.ForegroundColorSpan(
-                                fail ? 0xFFC42D24 : 0xFF333333),
+                                fail ? 0xFFC83228 : 0xFF181A1F),
                         s, sp.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             }
 

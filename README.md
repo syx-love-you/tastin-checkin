@@ -1,6 +1,6 @@
 # 塔斯汀每日自动签到
 
-当前公开安装包为 **v1.1**。[GitHub Releases](https://github.com/syx-love-you/tastin-checkin/releases)
+当前公开安装包为 **v1.2**。[GitHub Releases](https://github.com/syx-love-you/tastin-checkin/releases)
 
 token 只用于访问塔斯汀官方接口 `sss-web.tastientech.com`，数据全部保存在用户自己的设备上。
 

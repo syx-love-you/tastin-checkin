@@ -18,9 +18,9 @@ import java.util.Set;
 
 public final class CheckinCalendarActivity extends AppCompatActivity {
     private static final String SELECTED_DATE = "selected_date";
-    private static final int TEXT_DARK = Color.rgb(51, 51, 51);
-    private static final int TEXT_MUTED = Color.rgb(110, 110, 110);
-    private static final int BRAND_RED = Color.rgb(174, 39, 32);
+    private static final int TEXT_DARK = Color.rgb(24, 26, 31);
+    private static final int TEXT_MUTED = Color.rgb(139, 146, 158);
+    private static final int BRAND_RED = Color.rgb(200, 50, 40);
 
     private Config config;
     private ReminderScheduler reminder;
