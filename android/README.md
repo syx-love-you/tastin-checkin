@@ -15,10 +15,13 @@
 robocopy ".\android" "C:\build-tastin\android" /E
 cd C:\build-tastin\android
 gradle.bat assembleDebug
+gradle.bat testDebugUnitTest
 gradle.bat lintDebug
 ```
 
 正式签名 APK 不会提交到仓库。
+
+Android 14 模拟器可用于验收锁屏提醒、诊断通知和日历记录。更新下载和校验可用本机测试数据验证。
 
 ## 本地签名配置
 

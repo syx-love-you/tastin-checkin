@@ -50,6 +50,8 @@ public final class ReminderActivity extends AppCompatActivity {
         complete.setOnClickListener(view -> confirmCompletion());
         findViewById(R.id.reminder_diagnostics).setOnClickListener(view ->
                 startActivity(new Intent(this, ReminderDiagnosticsActivity.class)));
+        findViewById(R.id.reminder_calendar).setOnClickListener(view ->
+                startActivity(new Intent(this, CheckinCalendarActivity.class)));
     }
 
     @Override

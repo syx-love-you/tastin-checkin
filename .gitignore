@@ -1,4 +1,7 @@
 # Local credentials and runtime data
+.env
+.env.*
+!.env.example
 config.json
 二维码.html
 android/local.properties

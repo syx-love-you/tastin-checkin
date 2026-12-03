@@ -141,14 +141,16 @@ public class MainActivity extends AppCompatActivity {
 
     private void checkUpdate(boolean silent) {
         pool.execute(() -> {
-            final Updater.Info info = Updater.check(this);
+            final Updater.CheckResult result = Updater.check(this);
             ui.post(() -> {
-                if (info == null) {
-                    if (!silent) toast("当前已是最新版本 "
-                            + Updater.currentVersionName(this));
+                if (result.update == null) {
+                    if (!silent) {
+                        toast(result.checked ? "当前已是最新版本 " + Updater.currentVersionName(this)
+                                : "无法检查更新，请检查网络后重试");
+                    }
                     return;
                 }
-                showUpdateDialog(info);
+                showUpdateDialog(result.update);
             });
         });
     }
