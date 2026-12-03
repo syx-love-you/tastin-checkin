@@ -43,4 +43,30 @@
     <string name="diagnostics_test_sent">测试通知已发出，请查看通知栏。</string>
     <string name="diagnostics_test_failed">测试通知未发出，请检查通知设置。</string>
     <string name="diagnostics_cannot_open_settings">无法打开系统通知设置。</string>
+    <string name="calendar_title">签到日历</string>
+    <string name="calendar_today">回到今天</string>
+    <string name="calendar_previous">上个月</string>
+    <string name="calendar_next">下个月</string>
+    <string name="calendar_previous_icon">‹</string>
+    <string name="calendar_next_icon">›</string>
+    <string name="calendar_month">%1$d 年 %2$d 月</string>
+    <string name="calendar_stats">当月已签到 %1$d 天 · 当前连续 %2$d 天</string>
+    <string name="calendar_checked_day">%1$d\n✓</string>
+    <string name="calendar_date">%1$d年%2$d月%3$d日</string>
+    <string name="calendar_day_detail">%1$s　%2$s</string>
+    <string name="calendar_success">已签到 · 应用成功记录</string>
+    <string name="calendar_manual">已签到 · 手动记录</string>
+    <string name="calendar_future">未来日期</string>
+    <string name="calendar_unrecorded">未记录</string>
+    <string name="calendar_add_record">添加本地签到记录</string>
+    <string name="calendar_remove_record">撤销手动记录</string>
+    <string-array name="calendar_weekdays">
+        <item>一</item>
+        <item>二</item>
+        <item>三</item>
+        <item>四</item>
+        <item>五</item>
+        <item>六</item>
+        <item>日</item>
+    </string-array>
 </resources>
