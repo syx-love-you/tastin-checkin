@@ -322,7 +322,7 @@ public class MainActivity extends AppCompatActivity {
                     "第 1 步 / 共 4 步：下载电脑抓取工具",
                     "在电脑上打开浏览器，访问 Releases 页面：\n\n"
                             + RELEASES_URL + "\n\n"
-                            + "下载文件名以「-tool.zip」结尾的那个附件（电脑抓取工具），"
+                            + "下载文件名以「-tool.zip」结尾的那个附件（如 tastin-checkin-1.2-tool.zip），"
                             + "它就是电脑端取 token 的工具。\n\n"
                             + "把它解压到任意文件夹，后面会使用里面的「提取Token.exe」。\n\n"
                             + "点下面的「下一步」会自动复制下载页网址，方便你粘贴到电脑浏览器。",
