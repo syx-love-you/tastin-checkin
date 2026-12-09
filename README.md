@@ -1,6 +1,6 @@
 # 塔斯汀每日自动签到
 
-当前公开安装包为 **v1.2**。[GitHub Releases](https://github.com/syx-love-you/tastin-checkin/releases)
+当前源码为 **v1.3**，最新公开安装包为 **v1.2**。[GitHub Releases](https://github.com/syx-love-you/tastin-checkin/releases)
 
 token 只用于访问塔斯汀官方接口 `sss-web.tastientech.com`，数据全部保存在用户自己的设备上。
 
@@ -13,7 +13,8 @@ token 只用于访问塔斯汀官方接口 `sss-web.tastientech.com`，数据全
 - 打开应用时自动检查当天签到状态
 - 失败自动重试，最多 3 次
 - 扫码导入 token，支持凭证失效提醒
-- 签到日志保留 30 天
+- 签到日志保留 30 天。v1.3 将同一天的自动签到合并显示，手动签到单独列出
+- v1.3 新手引导显示当前应用版本和步骤进度
 - 应用内检查更新
 
 ## 使用流程

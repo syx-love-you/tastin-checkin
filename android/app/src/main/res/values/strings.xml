@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">塔斯汀签到</string>
+    <string name="guide_version_progress">应用版本 v%1$s · 第 %2$d / %3$d 步</string>
     <string name="reminder_home_subtitle">本地提醒和定时签到</string>
     <string name="reminder_title">本地签到提醒</string>
     <string name="reminder_back">返回</string>

@@ -5,8 +5,6 @@ import android.content.SharedPreferences;
 
 import java.util.HashSet;
 import java.util.Set;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * 本地配置存储。token 和手机号用 Android Keystore（AES-GCM）加密后存放，
@@ -35,9 +33,6 @@ public final class Config {
     private static final String K_AUTOSTART_GUIDED = "bg_autostart_guided";
     private static final String K_CATCHUP = "catchup_date";
     private static final String K_SCHEDULED = "scheduled_date";
-    private static final String LOG_FAILURE_PREFIX = "✗ ";
-    private static final Pattern LOG_LINE = Pattern.compile(
-            "([0-9]{4}-[0-9]{2}-[0-9]{2}) (?:[01][0-9]|2[0-3]):[0-5][0-9]\\|(.+)");
 
     private final SharedPreferences sp;
 
@@ -112,12 +107,10 @@ public final class Config {
             String last = lastRun();
             if (!lastMsg().isEmpty() && CheckinCalendarDates.fromKey(last) != null) migrated.add(last);
             for (String log : logs()) {
-                Matcher line = LOG_LINE.matcher(log);
-                // 旧版日志的失败结果统一带有明确前缀。
-                if (line.matches() && !line.group(2).startsWith(LOG_FAILURE_PREFIX)
-                        && !line.group(2).trim().isEmpty()
-                        && CheckinCalendarDates.fromKey(line.group(1)) != null) {
-                    migrated.add(line.group(1));
+                CheckinLogEntry entry = CheckinLogEntry.parse(log);
+                if (entry != null && !entry.failed
+                        && CheckinCalendarDates.fromKey(entry.day) != null) {
+                    migrated.add(entry.day);
                 }
             }
             sp.edit().putStringSet(K_SUCCESS_DAYS, migrated).apply();
@@ -173,7 +166,9 @@ public final class Config {
 
     /** 记一条失败日志（只写日志，不更新"上次运行成功"状态） */
     public void recordFail(String msg) {
-        appendLog(LOG_FAILURE_PREFIX + msg);
+        synchronized (sp) {
+            appendLog(CheckinLogEntry.FAILURE_PREFIX + msg);
+        }
     }
 
     /** 成功：状态栏用 msg，日志可用 logMsg 带上触发来源 */
@@ -194,8 +189,8 @@ public final class Config {
                     .putString(K_RETRY_DATE, "")
                     .putLong(K_RETRY_AT, 0L)
                     .apply();
+            appendLog(logMsg);
         }
-        appendLog(logMsg);
     }
 
     /**
@@ -206,10 +201,12 @@ public final class Config {
      */
     private void appendLog(String msg) {
         if (!sp.contains(K_SUCCESS_DAYS)) successfulCheckinDays();
+        long now = System.currentTimeMillis();
         java.text.SimpleDateFormat f =
                 new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.CHINA);
         f.setTimeZone(java.util.TimeZone.getTimeZone("Asia/Shanghai"));
-        String line = f.format(new java.util.Date()) + "|" + msg.replace("\n", " ");
+        String line = f.format(new java.util.Date(now)) + "|"
+                + msg.replace("\r\n", " ").replace('\r', ' ').replace('\n', ' ');
 
         String old = sp.getString(K_LOG, "");
         StringBuilder sb = new StringBuilder();
@@ -219,7 +216,7 @@ public final class Config {
         String[] lines = sb.toString().split("\n");
 
         // 只保留 30 天内的（最新的一定在今天，所以从后往前扫，遇到超期就停）
-        String cutoff = dayString(System.currentTimeMillis() - LOG_KEEP_DAYS * 86400_000L);
+        String cutoff = dayString(now - LOG_KEEP_DAYS * 86400_000L);
         int start = lines.length - 1;
         for (int i = lines.length - 1; i >= 0; i--) {
             String day = lines[i].length() >= 10 ? lines[i].substring(0, 10) : "";
@@ -251,14 +248,16 @@ public final class Config {
         if (all.isEmpty()) return out;
         String[] lines = all.split("\n");
         for (int i = lines.length - 1; i >= 0; i--) {
-            if (!lines[i].trim().isEmpty()) out.add(lines[i]);
+            if (!lines[i].trim().isEmpty()) out.add(lines[i].trim());
         }
         return out;
     }
 
     public void clearLogs() {
-        if (!sp.contains(K_SUCCESS_DAYS)) successfulCheckinDays();
-        sp.edit().putString(K_LOG, "").apply();
+        synchronized (sp) {
+            if (!sp.contains(K_SUCCESS_DAYS)) successfulCheckinDays();
+            sp.edit().putString(K_LOG, "").apply();
+        }
     }
 
     public boolean signedToday() {

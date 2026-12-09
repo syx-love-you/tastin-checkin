@@ -460,7 +460,8 @@ public class MainActivity extends AppCompatActivity {
         box.setPadding(pad, pad / 2, pad, 0);
 
         TextView progress = new TextView(this);
-        progress.setText("●".repeat(index + 1) + "○".repeat(GUIDE_STEPS.length - index - 1));
+        progress.setText(getString(R.string.guide_version_progress,
+                BuildConfig.VERSION_NAME, index + 1, GUIDE_STEPS.length));
         progress.setTextSize(12f);
         progress.setTextColor(0xFFC83228);
         progress.setPadding(0, 0, 0, pad / 2);
@@ -867,7 +868,7 @@ public class MainActivity extends AppCompatActivity {
 
     /** 日志查看：最近 30 天的签到记录 */
     private void showLogs() {
-        java.util.List<String> logs = cfg.logs();
+        java.util.List<CheckinLogEntry> logs = CheckinLogEntry.summarize(cfg.logs());
 
         android.widget.ScrollView sv = new android.widget.ScrollView(this);
         TextView tv = new TextView(this);
@@ -889,15 +890,12 @@ public class MainActivity extends AppCompatActivity {
             int okCount = 0, failCount = 0;
             String lastDay = null;
 
-            for (String line : logs) {
-                int bar = line.indexOf('|');
-                String time = bar > 0 ? line.substring(0, bar) : "";
-                String what = bar > 0 ? line.substring(bar + 1) : line;
-                boolean fail = what.startsWith("✗");
+            for (CheckinLogEntry entry : logs) {
+                boolean fail = entry.failed;
                 if (fail) failCount++; else okCount++;
 
                 // 按天分组，跨天的插一个日期小标题
-                String day = time.length() >= 10 ? time.substring(0, 10) : "";
+                String day = entry.day;
                 if (!day.equals(lastDay)) {
                     if (sp.length() > 0) sp.append("\n");
                     int s = sp.length();
@@ -909,11 +907,10 @@ public class MainActivity extends AppCompatActivity {
                     lastDay = day;
                 }
 
-                String hhmm = time.length() > 11 ? time.substring(11) : "";
-                String body = fail ? what.substring(1).trim() : what;
+                String body = entry.displayMessage();
 
                 int s = sp.length();
-                sp.append("  ").append(fail ? "✗ " : "✓ ").append(hhmm).append("\n");
+                sp.append("  ").append(fail ? "✗ " : "✓ ").append(entry.time).append("\n");
                 sp.setSpan(new android.text.style.ForegroundColorSpan(
                                 fail ? 0xFFC83228 : 0xFF1F8E5A),
                         s, sp.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
@@ -930,8 +927,8 @@ public class MainActivity extends AppCompatActivity {
             }
 
             android.text.SpannableStringBuilder head = new android.text.SpannableStringBuilder();
-            head.append("成功 ").append(String.valueOf(okCount)).append(" 次")
-                .append("　失败 ").append(String.valueOf(failCount)).append(" 次")
+            head.append("成功 ").append(String.valueOf(okCount)).append(" 条")
+                .append("　失败 ").append(String.valueOf(failCount)).append(" 条")
                 .append("　共 ").append(String.valueOf(logs.size())).append(" 条\n\n");
             head.setSpan(new android.text.style.ForegroundColorSpan(0xFF888888),
                     0, head.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
