@@ -62,11 +62,11 @@ python -m py_compile make_update.py
 python make_update.py --apk <APK路径> `
   --url https://github.com/syx-love-you/tastin-checkin/releases/download/vX.Y/tastin-checkin-X.Y.apk `
   --notes "<一句话更新说明>"
-# 4. 提交文档 + 版本号 + update.json，打 tag 并推送
-git add -A; git commit -m "chore(release): 发布 vX.Y（versionCode N）"; git tag -a vX.Y -m "Tastien vX.Y"
-git push origin HEAD:main --tags
+# 4. 提交已经过测试的源码、版本号和文档（不要提前提交 update.json），打 tag 并推送
 # 5. 建 Release 并上传附件（APK + 工具 ZIP，ZIP 里的说明取自 docs/电脑抓取工具使用说明.md）
 gh release create vX.Y <APK路径> <ZIP路径> --title "Tastien vX.Y" --notes-file <说明.md>
+# 6. 下载实际附件，核对 SHA-256、签名及覆盖安装；全部通过后再提交 update.json。
+# 原 update.json 在此之前保持不变。
 ```
 
 发版后线上核对四项：
